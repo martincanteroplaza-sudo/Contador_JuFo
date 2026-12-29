@@ -1,0 +1,112 @@
+"""
+Countdown: Jugend forscht Bilbao - 27. Januar 2027
+Thema: Wasserstoffautos / coches de hidrógeno
+
+Ejecutar:  python countdown_jugend_forscht.py
+Salir:     Esc     Pantalla completa: F11
+Solo usa la librería estándar (tkinter).
+"""
+import tkinter as tk
+from datetime import datetime
+
+# Fecha del viaje (hora local del ordenador). Cambia la hora si quieres.
+TARGET = datetime(2027, 1, 27, 0, 0, 0)
+
+BG, CARD = "#06182c", "#0d2b4a"
+CYAN, GREEN, WHITE, GREY = "#35d6ff", "#5ee6a0", "#ffffff", "#9fb8cf"
+UNITS = ["TAGE", "STUNDEN", "MINUTEN", "SEKUNDEN", "MILLISEK."]
+
+
+def time_left():
+    """Devuelve (días, horas, minutos, segundos, milisegundos)."""
+    delta = TARGET - datetime.now()
+    total_ms = max(0, int(delta.total_seconds() * 1000))
+    days, rest = divmod(total_ms, 86_400_000)
+    hours, rest = divmod(rest, 3_600_000)
+    minutes, rest = divmod(rest, 60_000)
+    seconds, ms = divmod(rest, 1000)
+    return days, hours, minutes, seconds, ms
+
+
+class Countdown:
+    def __init__(self, root):
+        self.root = root
+        root.title("Jugend forscht Bilbao - Countdown")
+        root.geometry("960x540")
+        root.minsize(640, 360)
+        root.configure(bg=BG)
+        self.canvas = tk.Canvas(root, bg=BG, highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+        self.full = False
+        self.car_x = 0.0
+        root.bind("<F11>", self.toggle_full)
+        root.bind("<Escape>", lambda e: root.destroy())
+        self.update()
+
+    def toggle_full(self, event=None):
+        self.full = not self.full
+        self.root.attributes("-fullscreen", self.full)
+
+    def text(self, x, y, content, size, color, font="Helvetica"):
+        # Tamaño negativo = píxeles, así escala igual en cualquier pantalla
+        self.canvas.create_text(x, y, text=content, fill=color,
+                                font=(font, -max(8, int(size)), "bold"))
+
+    def draw_car(self, x, y, s):
+        c = self.canvas
+        # Burbujas de "escape": solo sale agua (H2O)
+        for i in range(1, 4):
+            bx = x - i * 28 * s
+            r = (9 - i * 2) * s
+            c.create_oval(bx - r, y - r, bx + r, y + r, outline=CYAN, width=2)
+        c.create_polygon(x, y, x + 10 * s, y - 18 * s, x + 35 * s, y - 20 * s,
+                         x + 52 * s, y - 38 * s, x + 95 * s, y - 38 * s,
+                         x + 118 * s, y - 20 * s, x + 145 * s, y - 14 * s,
+                         x + 148 * s, y, fill=GREEN, outline="")
+        for wx in (x + 32 * s, x + 115 * s):
+            c.create_oval(wx - 13 * s, y - 13 * s, wx + 13 * s, y + 13 * s,
+                          fill=BG, outline=WHITE, width=3)
+        self.text(x + 75 * s, y - 10 * s, "H₂", 17 * s, BG)
+
+    def update(self):
+        c = self.canvas
+        c.delete("all")
+        w, h = c.winfo_width(), c.winfo_height()
+        s = min(w / 960, h / 540)
+
+        self.text(w / 2, h * 0.11, "JUGEND FORSCHT", 54 * s, WHITE)
+        self.text(w / 2, h * 0.21, "BILBAO  •  27. JANUAR 2027", 22 * s, CYAN)
+
+        values = time_left()
+        gap = w * 0.015
+        box = (w - gap * 6) / 5
+        top, bottom = h * 0.31, h * 0.66
+        for i, (value, unit) in enumerate(zip(values, UNITS)):
+            x0 = gap + i * (box + gap)
+            mid = x0 + box / 2
+            color = GREEN if i == 4 else CYAN
+            c.create_rectangle(x0, top, x0 + box, bottom,
+                               fill=CARD, outline=color, width=2)
+            number = f"{value:03d}" if i == 4 else f"{value:02d}"
+            self.text(mid, h * 0.45, number, 62 * s, WHITE, "Courier")
+            self.text(mid, h * 0.59, unit, 16 * s, color)
+
+        if any(values):
+            message = "Unsere Forschung fährt mit Wasserstoff!"
+        else:
+            message = "Los geht's! Viel Erfolg in Bilbao!"
+        self.text(w / 2, h * 0.75, message, 22 * s, GREY)
+
+        # Carretera y coche de hidrógeno en movimiento
+        road = h * 0.91
+        c.create_line(0, road + 14 * s, w, road + 14 * s, fill=GREY, width=2)
+        self.car_x = (self.car_x + 4 * s) % (w + 240 * s)
+        self.draw_car(self.car_x - 150 * s, road, s)
+
+        self.root.after(16, self.update)  # ~60 veces por segundo
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    Countdown(root)
+    root.mainloop()
