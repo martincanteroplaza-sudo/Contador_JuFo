@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jugend forscht Bilbao: Countdown</title>
+<style>
+  :root { color-scheme: light; --bg:#eaf6fb; --ink:#06243f; --accent:#0077a8; --water:#12875a; --line:#06243f33; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg:#06182c; --ink:#f2fbff; --accent:#35d6ff; --water:#5ee6a0; --line:#f2fbff33; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 6vh;
+         padding: 24px; background: var(--bg); color: var(--ink); text-align: center;
+         font-family: system-ui, sans-serif; overflow-x: hidden; }
+  h1 { font-size: clamp(2rem, 7vw, 5rem); line-height: 1.05; }
+  header p { color: var(--accent); font-size: clamp(1rem, 2.5vw, 1.5rem); margin-top: 8px; }
+  #days { font-size: clamp(6rem, 28vw, 18rem); font-weight: 800; line-height: .9; color: var(--accent); }
+  .time { display: flex; justify-content: center; gap: 3vw; border-block: 2px solid var(--line); padding: 16px 0; }
+  .time b { display: block; font-size: clamp(2rem, 8vw, 5.5rem); font-variant-numeric: tabular-nums; min-width: 2ch; }
+  #ms { color: var(--water); min-width: 3ch; }
+  .road { position: relative; height: 60px; border-bottom: 3px dashed var(--line); }
+  .car { position: absolute; bottom: 2px; width: 150px; animation: drive 9s linear infinite; }
+  @keyframes drive { from { left: -160px; } to { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .car { animation: none; left: 40%; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Jugend forscht</h1>
+    <p>Bilbao, 27. Januar 2027</p>
+  </header>
+
+  <main>
+    <div id="days">0</div>
+    <p>Tage</p>
+  </main>
+
+  <div class="time">
+    <div><b id="h">00</b>Stunden</div>
+    <div><b id="m">00</b>Minuten</div>
+    <div><b id="s">00</b>Sekunden</div>
+    <div><b id="ms">000</b>Millisek.</div>
+  </div>
+
+  <div class="road" aria-hidden="true">
+    <svg class="car" viewBox="0 0 190 55">
+      <g fill="none" stroke="var(--accent)" stroke-width="2">
+        <circle cx="8" cy="40" r="4"/><circle cx="22" cy="38" r="6"/>
+      </g>
+      <path fill="var(--water)" d="M35 43l8-16 28-3 17-18h45l23 18 29 6 3 13z"/>
+      <g fill="var(--bg)" stroke="var(--ink)" stroke-width="3">
+        <circle cx="68" cy="42" r="11"/><circle cx="155" cy="42" r="11"/>
+      </g>
+      <text x="111" y="32" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--bg)">I.E.H.V.</text>
+    </svg>
+  </div>
+
+<script>
+  // Fecha del viaje: cambia la hora aquí si quieres
+  const TARGET = new Date("2027-01-27T00:00:00+01:00").getTime();
+  const $ = id => document.getElementById(id);
+  const pad = (n, len = 2) => String(n).padStart(len, "0");
+
+  function update() {
+    const left = Math.max(0, TARGET - Date.now());
+    $("days").textContent = Math.floor(left / 86400000);
+    $("h").textContent = pad(Math.floor(left / 3600000) % 24);
+    $("m").textContent = pad(Math.floor(left / 60000) % 60);
+    $("s").textContent = pad(Math.floor(left / 1000) % 60);
+    $("ms").textContent = pad(left % 1000, 3);
+    if (left > 0) requestAnimationFrame(update);
+  }
+  update();
+</script>
+</body>
+</html>
